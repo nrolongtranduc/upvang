@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Úp Vàng Ngọc rồng Online</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    color: #fff;
+    margin: 0;
+    padding: 20px;
+    min-height: 100vh;
+  }
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    background: rgba(255,255,255,0.06);
+    border-radius: 16px;
+    padding: 24px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.12);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+  h1 { text-align: center; margin: 0 0 24px; font-size: 1.4rem; color: #ffd700; }
+  .section { margin-bottom: 22px; }
+  .section h2 {
+    font-size: 0.95rem;
+    color: #ffd700;
+    margin: 0 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(255,215,0,0.3);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .field { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 10px; flex-wrap: wrap; }
+  .field label { font-size: 0.92rem; flex: 1; }
+  .field .tag { font-size: 0.72rem; color: #8fb8ff; display: block; margin-top: 2px; }
+
+  input[type="number"] {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(0,0,0,0.35);
+    color: #fff;
+    width: 160px;
+    text-align: right;
+    font-size: 0.95rem;
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type="number"]:focus { outline: none; border-color: #ffd700; box-shadow: 0 0 0 2px rgba(255,215,0,0.2); }
+  input[type="checkbox"] { width: 18px; height: 18px; accent-color: #ffd700; cursor: pointer; }
+
+  /* Icon item căn giữa dòng chữ */
+  .icon-item {
+    width: 18px;
+    height: 18px;
+    vertical-align: middle;
+    margin-left: 6px;
+    margin-bottom: 3px;
+    display: inline-block;
+  }
+
+  .item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    background: rgba(0,0,0,0.25);
+    transition: background 0.2s;
+  }
+  .item:hover { background: rgba(0,0,0,0.4); }
+  .item label {
+    flex: 1;
+    cursor: pointer;
+    font-size: 0.92rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .item .price-input { width: 110px; }
+  .item .unit { font-size: 0.8rem; color: #8fb8ff; min-width: 40px; }
+
+  .item.mandatory { background: rgba(74,222,128,0.08); border-left: 3px solid #4ade80; }
+  .item.mandatory .lock {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    background: #4ade80;
+    color: #0f0c29;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+  .item.mandatory .badge {
+    font-size: 0.65rem;
+    background: rgba(74,222,128,0.2);
+    color: #4ade80;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .preview {
+    font-size: 0.78rem;
+    color: #4ade80;
+    text-align: right;
+    margin-top: -6px;
+    margin-bottom: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+  .results {
+    background: linear-gradient(135deg, rgba(255,215,0,0.08), rgba(0,150,255,0.08));
+    border: 1px solid rgba(255,215,0,0.35);
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 20px;
+  }
+  .result-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px dashed rgba(255,255,255,0.12);
+    font-size: 0.92rem;
+    align-items: center;
+    gap: 10px;
+  }
+  .result-row:last-of-type { border-bottom: none; }
+  .result-row .val { font-weight: bold; color: #ffd700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .result-row.final {
+    font-size: 1.15rem;
+    padding-top: 14px;
+    margin-top: 10px;
+    border-top: 2px solid rgba(255,215,0,0.5);
+  }
+  .final .val.profit { color: #4ade80; }
+  .final .val.loss { color: #f87171; }
+  .note {
+    font-size: 0.78rem;
+    color: #a0a0a0;
+    margin-top: 12px;
+    line-height: 1.6;
+    font-style: italic;
+  }
+  .note code { background: rgba(0,0,0,0.4); padding: 1px 5px; border-radius: 4px; color: #ffd700; }
+  .btn-reset {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #fff;
+    padding: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    margin-top: 14px;
+    width: 100%;
+    transition: background 0.2s;
+  }
+  .btn-reset:hover { background: rgba(255,255,255,0.2); }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🐉 Úp Vàng Ngọc rồng Online</h1>
+
+  <div class="section">
+    <h2>⚙️ Cài đặt tỷ giá</h2>
+    <div class="field">
+      <label>Tỷ giá vàng (X)
+        <span class="tag">VD: x10 → 10k tiền = 100.000.000 vàng</span>
+      </label>
+      <input type="number" id="tyGiaVang" step="0.01" value="10.0">
+    </div>
+    <div class="field">
+      <label>Tỷ giá ngọc (Y)
+        <span class="tag">VD: x15 → 10k tiền = 150 ngọc</span>
+      </label>
+      <input type="number" id="tyGiaNgoc" step="0.1" value="15.0">
+    </div>
+    <div class="field">
+      <label style="display:flex; align-items:center; gap:8px;">
+        <input type="checkbox" id="truKiGui" checked>
+        Trừ 5% kí gửi (Y × 0.95)
+      </label>
+    </div>
+    <div class="field">
+      <label>Vàng up 1 giờ
+        <span class="tag">Chỉ nhập 3 số → tự × 1.000.000 (VD: 550 → 550.000.000)</span>
+      </label>
+      <input type="number" id="vangUp1h" step="any" value="625">
+    </div>
+    <div class="preview" id="vang1hPreview">→ 625.000.000 vàng / giờ</div>
+  </div>
+
+  <div class="section">
+    <h2>🛒 Item mua bằng ngọc
+      <img src="https://electroheavenvn.github.io/DataNRO/TeaMobi/Icons/932.png" class="icon-item" alt="ngọc">
+      (tùy chọn)
+    </h2>
+    <div class="item">
+      <input type="checkbox" id="item_cua">
+      <label for="item_cua">Cua rang me
+        <img src="https://duncannro.id.vn/img/nro_icons/Icons/8060.png" class="icon-item" alt="Cua">
+      </label>
+      <input type="number" class="price-input" id="price_cua" value="1440">
+      <span class="unit">ngọc</span>
+    </div>
+    <div class="item">
+      <input type="checkbox" id="item_xang">
+      <label for="item_xang">Năng lượng E10
+        <img src="https://duncannro.id.vn/img/nro_icons/Icons/17124.png" class="icon-item" alt="Xăng">
+      </label>
+      <input type="number" class="price-input" id="price_xang" value="288">
+      <span class="unit">ngọc</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>🔒 Item bắt buộc</h2>
+    <div class="item mandatory">
+      <span class="lock">✓</span>
+      <label>Khẩu trang
+        <img src="https://duncannro.id.vn/img/nro_icons/Icons/7149.png" class="icon-item" alt="Khẩu trang">
+      </label>
+      <span class="badge">BẮT BUỘC</span>
+      <input type="number" class="price-input" id="price_khautrang" value="96">
+      <span class="unit">ngọc</span>
+    </div>
+    <div class="item mandatory">
+      <span class="lock">✓</span>
+      <label>Vé vàng
+        <img src="https://duncannro.id.vn/img/nro_icons/Icons/16979.png" class="icon-item" alt="Vé vàng">
+      </label>
+      <span class="badge">BẮT BUỘC</span>
+      <input type="number" class="price-input" id="price_vevang" value="11111">
+      <span class="unit">ngọc</span>
+    </div>
+    <div class="item mandatory">
+      <span class="lock">✓</span>
+      <label>TĐLT
+        <img src="https://duncannro.id.vn/img/nro_icons/Icons/4387.png" class="icon-item" alt="TĐLT">
+      </label>
+      <span class="badge">BẮT BUỘC</span>
+      <input type="number" class="price-input" id="price_tdlt" value="66">
+      <span class="unit">ngọc</span>
+    </div>
+    <div class="item mandatory">
+      <span class="lock">✓</span>
+      <label>Cỏ bốn lá
+        <img src="https://duncannro.id.vn/img/nro_icons/Icons/13618.png" class="icon-item" alt="Cỏ">
+      </label>
+      <span class="badge">BẮT BUỘC</span>
+      <input type="number" class="price-input" id="price_co" value="480">
+      <span class="unit">ngọc</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>💢 Chi phí khác</h2>
+    <div class="field">
+      <label>Cuồng nộ
+        <img src="https://duncannro.id.vn/img/nro_icons/Icons/2754.png" class="icon-item" alt="Cuồng nộ">
+        <span class="tag">Đơn vị: nghìn đồng — trừ thẳng vào kết quả cuối (VD: 10 → 10.000 đ)</span>
+      </label>
+      <input type="number" id="cuongNo" step="any" value="0">
+    </div>
+  </div>
+
+  <div class="results">
+    <div class="result-row">
+      <span>Vàng Up được <code>(Vàng 1 giờ × 24h)</code></span>
+      <span class="val" id="res_vangNgay">-</span>
+    </div>
+    <div class="result-row">
+      <span>💰 Tiền từ vàng</span>
+      <span class="val" id="res_tienVang">-</span>
+    </div>
+    <div class="result-row">
+      <span>Tổng ngọc items</span>
+      <span class="val" id="res_tongNgoc">-</span>
+    </div>
+    <div class="result-row">
+      <span>💎 Tiền mua ngọc</span>
+      <span class="val" id="res_tienNgoc">-</span>
+    </div>
+    <div class="result-row">
+      <span>💢 Chi phí khác</span>
+      <span class="val" id="res_tienCuongNo">-</span>
+    </div>
+    <div class="result-row final">
+      <span>📊 Chênh lệch (Lời/Lỗ)</span>
+      <span class="val" id="res_final">-</span>
+    </div>
+  </div>
+
+  <div class="note">
+    * <b>Y*</b> = Y × 0.95 nếu tích "Trừ 5% kí gửi" (VD: x15 → x14.25).<br>
+    * Công thức: <code>Tiền vàng − Tiền ngọc − Chi phí khác</code><br>
+    * Kết quả <b style="color:#4ade80">dương</b> = Lời, <b style="color:#f87171">âm</b> = Lỗ.
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const optionalIds = ['cua', 'xang'];
+const mandatoryIds = ['khautrang', 'vevang', 'tdlt', 'co'];
+
+function fmt(n) {
+  if (!isFinite(n)) return '-';
+  return n.toLocaleString('vi-VN', { maximumFractionDigits: 0 });
+}
+
+function calc() {
+  const X = parseFloat($('tyGiaVang').value) || 0;
+  const Y = parseFloat($('tyGiaNgoc').value) || 0;
+  const Yeff = $('truKiGui').checked ? Y * 0.95 : Y;
+
+  const vang1h = (parseFloat($('vangUp1h').value) || 0) * 1_000_000;
+  $('vang1hPreview').textContent = '→ ' + fmt(vang1h) + ' vàng / giờ';
+
+  const vangNgay = vang1h * 24;
+  const tienVang = X > 0 ? (vangNgay / X) / 1000 : 0;
+
+  let tongNgoc = 0;
+  optionalIds.forEach(id => {
+    if ($('item_' + id).checked) tongNgoc += parseFloat($('price_' + id).value) || 0;
+  });
+  mandatoryIds.forEach(id => {
+    tongNgoc += parseFloat($('price_' + id).value) || 0;
+  });
+
+  const tienNgoc = Yeff > 0 ? (tongNgoc / Yeff) * 1000 : 0;
+  const tienCuongNo = (parseFloat($('cuongNo').value) || 0) * 1000;
+  const final = tienVang - tienNgoc - tienCuongNo;
+
+  $('res_vangNgay').textContent = fmt(vangNgay) + ' vàng';
+  $('res_tienVang').textContent = fmt(tienVang) + ' đ';
+  $('res_tongNgoc').textContent = fmt(tongNgoc) + ' ngọc';
+  $('res_tienNgoc').textContent = fmt(tienNgoc) + ' đ';
+  $('res_tienCuongNo').textContent = '− ' + fmt(tienCuongNo) + ' đ';
+
+  const finalEl = $('res_final');
+  finalEl.textContent = (final >= 0 ? '+' : '') + fmt(final) + ' đ';
+  finalEl.className = 'val ' + (final >= 0 ? 'profit' : 'loss');
+}
+
+document.querySelectorAll('input').forEach(el => {
+  el.addEventListener('input', calc);
+  el.addEventListener('change', calc);
+});
+
+document.querySelectorAll('input[type="number"]').forEach(el => {
+  el.addEventListener('wheel', e => e.preventDefault(), { passive: false });
+});
+
+calc();
+</script>
+</body>
+</html>
